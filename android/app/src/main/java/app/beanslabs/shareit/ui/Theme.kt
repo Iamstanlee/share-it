@@ -6,7 +6,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -26,24 +25,19 @@ object C {
     val Danger = Color(0xFFFF6B6B)
 }
 
-/** Rubik as static instances (variable-axis weights aren't applied reliably on every Android version). */
-val Rubik = FontFamily(
-    Font(R.font.rubik_regular, FontWeight.Normal),
-    Font(R.font.rubik_medium, FontWeight.Medium),
-    Font(R.font.rubik_semibold, FontWeight.SemiBold),
-    Font(R.font.rubik_bold, FontWeight.Bold),
-)
+/** The phone's own system font (Roboto on most devices), matching the Mac app's use of the system font. */
+val AppFont: FontFamily = FontFamily.Default
 
 object T {
-    val title = TextStyle(fontFamily = Rubik, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, color = C.Text)
-    val hero = TextStyle(fontFamily = Rubik, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, color = C.Text)
-    val heading = TextStyle(fontFamily = Rubik, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = C.Text)
-    val body = TextStyle(fontFamily = Rubik, fontWeight = FontWeight.Normal, fontSize = 15.sp, color = C.Text)
-    val name = TextStyle(fontFamily = Rubik, fontWeight = FontWeight.Medium, fontSize = 14.5.sp, color = C.Text)
-    val sub = TextStyle(fontFamily = Rubik, fontWeight = FontWeight.Normal, fontSize = 12.5.sp, color = C.Muted)
-    val muted = TextStyle(fontFamily = Rubik, fontWeight = FontWeight.Normal, fontSize = 13.5.sp, color = C.Muted)
-    val label = TextStyle(fontFamily = Rubik, fontWeight = FontWeight.Medium, fontSize = 12.sp, letterSpacing = 1.sp, color = C.Muted)
-    val button = TextStyle(fontFamily = Rubik, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+    val title = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, color = C.Text)
+    val hero = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, color = C.Text)
+    val heading = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = C.Text)
+    val body = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.Normal, fontSize = 15.sp, color = C.Text)
+    val name = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.Medium, fontSize = 14.5.sp, color = C.Text)
+    val sub = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.Normal, fontSize = 12.5.sp, color = C.Muted)
+    val muted = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.Normal, fontSize = 13.5.sp, color = C.Muted)
+    val label = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.Medium, fontSize = 12.sp, letterSpacing = 1.sp, color = C.Muted)
+    val button = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
 }
 
 @Composable
@@ -66,14 +60,14 @@ fun ShareItTheme(content: @Composable () -> Unit) {
             error = C.Danger,
         ),
         typography = Typography(
-            bodyLarge = base.bodyLarge.copy(fontFamily = Rubik),
-            bodyMedium = base.bodyMedium.copy(fontFamily = Rubik),
-            bodySmall = base.bodySmall.copy(fontFamily = Rubik),
-            titleLarge = base.titleLarge.copy(fontFamily = Rubik),
-            titleMedium = base.titleMedium.copy(fontFamily = Rubik),
-            labelLarge = base.labelLarge.copy(fontFamily = Rubik),
-            labelMedium = base.labelMedium.copy(fontFamily = Rubik),
-            headlineSmall = base.headlineSmall.copy(fontFamily = Rubik),
+            bodyLarge = base.bodyLarge.copy(fontFamily = AppFont),
+            bodyMedium = base.bodyMedium.copy(fontFamily = AppFont),
+            bodySmall = base.bodySmall.copy(fontFamily = AppFont),
+            titleLarge = base.titleLarge.copy(fontFamily = AppFont),
+            titleMedium = base.titleMedium.copy(fontFamily = AppFont),
+            labelLarge = base.labelLarge.copy(fontFamily = AppFont),
+            labelMedium = base.labelMedium.copy(fontFamily = AppFont),
+            headlineSmall = base.headlineSmall.copy(fontFamily = AppFont),
         ),
         content = content,
     )

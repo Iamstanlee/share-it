@@ -21,7 +21,6 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/ShareIt" "$APP/Contents/MacOS/ShareIt"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-cp Resources/Rubik.woff2 Resources/Rubik.ttf Resources/Rubik-OFL.txt "$APP/Contents/Resources/"
 
 echo "▸ Rendering icon…"
 TMP="$(mktemp -d)"

@@ -79,21 +79,10 @@ enum Fmt {
 
 // MARK: - Font
 
-enum AppFont {
-    /// Registers the bundled Rubik variable font for this process (call once at launch).
-    static func register() {
-        let candidates = [
-            Bundle.main.url(forResource: "Rubik", withExtension: "ttf"),
-            URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("Resources/Rubik.ttf"),
-        ]
-        guard let url = candidates.compactMap({ $0 }).first(where: { FileManager.default.fileExists(atPath: $0.path) }) else { return }
-        CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-    }
-}
-
 extension Font {
-    static func rubik(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        .custom("Rubik", size: size).weight(weight)
+    /// The app's UI font: the macOS system font (SF Pro).
+    static func ui(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .system(size: size, weight: weight)
     }
 }
 

@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
     private var dialog by mutableStateOf<Dialog?>(null)
     private var batteryCheck by mutableIntStateOf(0)
 
-    private enum class Dialog { EnterLink, Rename, Disconnect }
+    private enum class Dialog { EnterLink, Disconnect }
 
     private val pickFiles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) SyncService.upload(this, uris)
@@ -100,7 +100,6 @@ class MainActivity : ComponentActivity() {
                                 resume = ::resume,
                                 openFile = ::openFile,
                                 openDownloads = ::openDownloads,
-                                rename = { dialog = Dialog.Rename },
                                 batterySettings = if (unrestricted) null else ::requestBatteryExemption,
                                 disconnect = { dialog = Dialog.Disconnect },
                             )
@@ -248,14 +247,6 @@ class MainActivity : ComponentActivity() {
                 placeholder = "http://192.168.1.4:8642/?k=…",
                 confirm = "Connect",
                 onConfirm = { if (connect(it)) dialog = null },
-            )
-            Dialog.Rename -> TextDialog(
-                title = "Rename this phone",
-                message = "This is the name your Mac shows.",
-                initial = SyncEngine.deviceName.value,
-                placeholder = "e.g. Pixel 8 Pro",
-                confirm = "Save",
-                onConfirm = { SyncEngine.setDeviceName(it); dialog = null },
             )
             Dialog.Disconnect -> AlertDialog(
                 onDismissRequest = { dialog = null },

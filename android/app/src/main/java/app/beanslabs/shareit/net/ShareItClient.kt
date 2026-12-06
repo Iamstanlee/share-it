@@ -19,7 +19,7 @@ data class RemoteFile(
     val downloading: Boolean,
 )
 
-data class RemoteState(val macName: String, val files: List<RemoteFile>)
+data class RemoteState(val macName: String, val files: List<RemoteFile>, val you: String?)
 
 class UnauthorizedException : IOException("The Mac reset its link")
 
@@ -48,8 +48,8 @@ object ShareItClient {
         if (code !in 200..299) throw IOException("HTTP $code")
     }
 
-    fun state(p: Pairing, deviceName: String): RemoteState {
-        val c = open(url(p, "/api/state", mapOf("n" to deviceName)), readTimeout = 5_000)
+    fun state(p: Pairing, deviceId: String): RemoteState {
+        val c = open(url(p, "/api/state", mapOf("d" to deviceId)), readTimeout = 5_000)
         try {
             check(c)
             val json = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
@@ -64,7 +64,7 @@ object ShareItClient {
                     downloading = f.optBoolean("downloading"),
                 )
             }
-            return RemoteState(json.optString("host", "Mac"), files)
+            return RemoteState(json.optString("host", "Mac"), files, json.optString("you").takeIf { it.isNotBlank() })
         } finally {
             c.disconnect()
         }

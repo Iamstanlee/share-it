@@ -102,7 +102,7 @@ object SyncEngine {
     fun init(context: Context) {
         app = context.applicationContext
         prefs = Prefs(app)
-        _deviceName.value = prefs.deviceName
+        _deviceName.value = prefs.pseudonym ?: ""
         _macName.value = prefs.macName
         _done.value = prefs.downloadedIds
         _link.value = if (prefs.pairing == null) LinkState.Unpaired else LinkState.Stopped
@@ -133,12 +133,6 @@ object SyncEngine {
         _link.value = LinkState.Unpaired
     }
 
-    fun setDeviceName(name: String) {
-        if (name.isBlank()) return
-        prefs.deviceName = name
-        _deviceName.value = prefs.deviceName
-    }
-
     // ---------------------------------------------------------------- polling (driven by SyncService)
 
     fun startPolling() {
@@ -158,12 +152,16 @@ object SyncEngine {
         while (currentCoroutineContext().isActive) {
             val p = prefs.pairing ?: run { _link.value = LinkState.Unpaired; return }
             try {
-                val state = ShareItClient.state(p, _deviceName.value)
+                val state = ShareItClient.state(p, prefs.deviceId)
                 failures = 0
                 _link.value = LinkState.Connected
                 if (_macName.value != state.macName) {
                     _macName.value = state.macName
                     prefs.macName = state.macName
+                }
+                if (state.you != null && state.you != _deviceName.value) {
+                    _deviceName.value = state.you
+                    prefs.pseudonym = state.you
                 }
                 _files.value = state.files
                 // Auto-download is always on: each new file is fetched once by itself.

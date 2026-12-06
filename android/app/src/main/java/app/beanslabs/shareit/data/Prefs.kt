@@ -2,8 +2,6 @@ package app.beanslabs.shareit.data
 
 import android.content.Context
 import android.net.Uri
-import android.os.Build
-import android.provider.Settings
 import androidx.core.content.edit
 
 /** Where the Mac is and the access key from its QR code. */
@@ -44,19 +42,17 @@ class Prefs(private val context: Context) {
         get() = sp.getBoolean("keepRunning", true)
         set(value) = sp.edit { putBoolean("keepRunning", value) }
 
-    var deviceName: String
-        get() = sp.getString("deviceName", null)?.takeIf { it.isNotBlank() } ?: systemDeviceName()
-        set(value) = sp.edit { putString("deviceName", value.trim().take(40)) }
+    /** Random ID this phone sends so the Mac can give it a stable pseudonym ("Swift Otter"). */
+    val deviceId: String
+        get() = sp.getString("deviceId", null) ?: java.util.UUID.randomUUID().toString().replace("-", "").take(24)
+            .also { id -> sp.edit { putString("deviceId", id) } }
+
+    /** Last pseudonym the Mac assigned, shown while offline. */
+    var pseudonym: String?
+        get() = sp.getString("pseudonym", null)
+        set(value) = sp.edit { putString("pseudonym", value) }
 
     var downloadedIds: Set<String>
         get() = sp.getStringSet("downloaded", emptySet())!!.toSet()
         set(value) = sp.edit { putStringSet("downloaded", value.toList().takeLast(500).toSet()) }
-
-    private fun systemDeviceName(): String {
-        Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)
-            ?.takeIf { it.isNotBlank() }?.let { return it }
-        val model = Build.MODEL ?: "Android phone"
-        val maker = Build.MANUFACTURER?.replaceFirstChar { it.uppercase() } ?: ""
-        return if (model.startsWith(maker, ignoreCase = true)) model else "$maker $model".trim()
-    }
 }

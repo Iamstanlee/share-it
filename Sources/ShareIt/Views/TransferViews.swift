@@ -43,9 +43,9 @@ struct DropZone: View {
                         icon(size: 30)
                         VStack(alignment: .leading, spacing: 1) {
                             Text("Add more files")
-                                .font(.rubik(12.5, .medium)).foregroundColor(Theme.text)
+                                .font(.ui(12.5, .medium)).foregroundColor(Theme.text)
                             Text("Drop here or click to browse")
-                                .font(.rubik(11)).foregroundColor(Theme.muted)
+                                .font(.ui(11)).foregroundColor(Theme.muted)
                         }
                         Spacer()
                         Image(systemName: "plus")
@@ -59,9 +59,9 @@ struct DropZone: View {
                         icon(size: 46)
                         VStack(spacing: 3) {
                             Text("Drop files to share")
-                                .font(.rubik(14, .medium)).foregroundColor(Theme.text)
+                                .font(.ui(14, .medium)).foregroundColor(Theme.text)
                             Text("or click to browse — folders are zipped automatically")
-                                .font(.rubik(11.5)).foregroundColor(Theme.muted)
+                                .font(.ui(11.5)).foregroundColor(Theme.muted)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -146,9 +146,9 @@ struct ReceivedView: View {
                 }
                 VStack(spacing: 4) {
                     Text("Nothing received yet")
-                        .font(.rubik(13.5, .medium)).foregroundColor(Theme.text)
+                        .font(.ui(13.5, .medium)).foregroundColor(Theme.text)
                     Text("Tap “Send to Mac” on your phone.\nFiles land in \(Fmt.prettyPath(state.saveFolder)).")
-                        .font(.rubik(11.5)).foregroundColor(Theme.muted)
+                        .font(.ui(11.5)).foregroundColor(Theme.muted)
                         .multilineTextAlignment(.center)
                 }
                 Spacer()
@@ -229,13 +229,13 @@ struct SectionHeader: View {
     var body: some View {
         HStack {
             Text(title.uppercased())
-                .font(.rubik(10, .medium))
+                .font(.ui(10, .medium))
                 .kerning(0.8)
                 .foregroundColor(Theme.muted)
             Spacer()
             Button(actionTitle, action: action)
                 .buttonStyle(.plain)
-                .font(.rubik(11))
+                .font(.ui(11))
                 .foregroundColor(Theme.muted)
         }
         .padding(.horizontal, 4)
@@ -256,12 +256,12 @@ struct FileRow<Actions: View>: View {
             icon.frame(width: 34, height: 34)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.rubik(12.5))
+                    .font(.ui(12.5))
                     .foregroundColor(Theme.text)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Text(subtitle)
-                    .font(.rubik(10.5))
+                    .font(.ui(10.5))
                     .foregroundColor(subtitleColor)
                     .lineLimit(1)
                     .monospacedDigit()

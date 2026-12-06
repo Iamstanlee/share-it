@@ -44,10 +44,10 @@ struct ConnectionCard: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(state.connectedDevice == nil ? "Scan to connect" : "Connect another device")
-                    .font(.rubik(14, .medium))
+                    .font(.ui(14, .medium))
                     .foregroundColor(Theme.text)
                 Text("Point your Android camera at the code. Both devices need to be on the same Wi‑Fi.")
-                    .font(.rubik(11.5))
+                    .font(.ui(11.5))
                     .foregroundColor(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -55,7 +55,7 @@ struct ConnectionCard: View {
 
                 HStack(spacing: 6) {
                     Text(state.displayAddress)
-                        .font(.rubik(11))
+                        .font(.ui(11))
                         .foregroundColor(Theme.text.opacity(0.85))
                         .lineLimit(1)
                     Spacer(minLength: 0)
@@ -112,11 +112,11 @@ struct ConnectionCard: View {
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(state.connectedDevice?.name ?? "Phone")
-                    .font(.rubik(13, .medium))
+                    .font(.ui(13, .medium))
                     .foregroundColor(Theme.text)
                     .lineLimit(1)
                 Text("Connected · \(state.connectedDevice?.host ?? "")")
-                    .font(.rubik(11))
+                    .font(.ui(11))
                     .foregroundColor(Theme.muted)
             }
             Spacer()
@@ -148,9 +148,9 @@ struct ConnectionCard: View {
                 .frame(width: 34, height: 34)
                 .background(Circle().fill(Theme.surface))
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.rubik(13, .medium)).foregroundColor(Theme.text)
+                Text(title).font(.ui(13, .medium)).foregroundColor(Theme.text)
                 if let detail {
-                    Text(detail).font(.rubik(11)).foregroundColor(Theme.muted)
+                    Text(detail).font(.ui(11)).foregroundColor(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -194,7 +194,7 @@ struct QRView: View {
 struct PillButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.rubik(11.5, .medium))
+            .font(.ui(11.5, .medium))
             .foregroundColor(.white)
             .padding(.horizontal, 12).padding(.vertical, 6)
             .background(Capsule().fill(Theme.accent))

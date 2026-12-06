@@ -23,17 +23,15 @@ enum WebPage {
     <meta name="color-scheme" content="dark">
     <link rel="icon" href="/favicon.png" type="image/png">
     <link rel="apple-touch-icon" href="/icon.png">
-    <link rel="preload" href="/font/rubik.woff2" as="font" type="font/woff2" crossorigin>
     <title>ShareIt · {{HOST}}</title>
     <style>
-      @font-face{font-family:"Rubik";src:url("/font/rubik.woff2") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
       :root{
         --bg:#0E1015; --surface:#161921; --surface2:#1C2029; --stroke:rgba(255,255,255,.07);
         --text:#ECEEF3; --muted:#8B91A1; --accent:#4C8DFF; --ok:#3DDC97; --danger:#FF6B6B;
       }
       *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
       html,body{margin:0;background:var(--bg);color:var(--text);
-        font:15px/1.4 "Rubik",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+        font:15px/1.4 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
       body{min-height:100vh;padding:max(18px,env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
       .wrap{max-width:520px;margin:0 auto}
       header{display:flex;align-items:center;gap:12px;margin:4px 2px 22px}
@@ -81,6 +79,7 @@ enum WebPage {
       .row:active .act{transform:scale(.94)}
       .ok{color:var(--ok);display:inline-flex;align-items:center;gap:4px;font-weight:500} .err{color:var(--danger)}
       .ok svg{flex:none}
+      .section-head .all[hidden]{display:none}
       .section-head .all{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--stroke);background:var(--surface);
         color:var(--text);font:inherit;font-size:12.5px;font-weight:500;padding:6px 11px;border-radius:999px;cursor:pointer;transition:color .2s,background .2s}
       .section-head .all:active{transform:scale(.96)}
@@ -91,18 +90,10 @@ enum WebPage {
       .row.done .name{color:var(--muted)}
       .spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:var(--accent);animation:spin .8s linear infinite}
       @keyframes spin{to{transform:rotate(360deg)}}
-      .me{background:none;border:0;padding:0;font:inherit;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+      .me{color:var(--muted)}
       .me b{font-weight:500;color:var(--text)}
-      .namecard{margin:0 0 16px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--stroke);animation:in .35s cubic-bezier(.2,.8,.2,1) both}
-      .namecard[hidden]{display:none}
-      .namecard h4{margin:0 0 4px;font-size:15px;font-weight:600}
-      .namecard p{margin:0 0 12px;color:var(--muted);font-size:13px}
-      .namerow{display:flex;gap:8px}
-      .namerow input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--stroke);border-radius:12px;padding:11px 12px;color:var(--text);font:inherit;outline:none;transition:border-color .2s}
-      .namerow input:focus{border-color:rgba(255,255,255,.22)}
       .btn{border:0;border-radius:12px;padding:0 16px;font:inherit;font-weight:600;color:#fff;background:var(--accent);cursor:pointer}
       .btn:active{transform:scale(.97)}
-      .link{background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;margin-top:10px;padding:0;cursor:pointer}
       .empty{padding:26px 16px;text-align:center;color:var(--muted);font-size:13.5px;border:1px dashed var(--stroke);border-radius:16px}
 
       .locked{position:fixed;inset:0;display:none;place-items:center;background:var(--bg);padding:30px;text-align:center;z-index:5}
@@ -115,16 +106,9 @@ enum WebPage {
     <div class="wrap">
       <header>
         <img class="logo" src="/icon.png" alt="" width="42" height="42">
-        <div class="title"><h1>ShareIt</h1><p><button class="me" id="me" type="button">{{HOST}}<span id="meName"></span></button></p></div>
+        <div class="title"><h1>ShareIt</h1><p><span class="me" id="me">{{HOST}}<span id="meName"></span></span></p></div>
         <div class="pill" id="pill"><span class="dot"></span><span id="pillText">Live</span></div>
       </header>
-
-      <form class="namecard" id="namecard" hidden>
-        <h4>Name this device</h4>
-        <p>So {{HOST}} knows who's connected.</p>
-        <div class="namerow"><input id="nameInput" maxlength="40" placeholder="e.g. Pixel 8 Pro" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">Save</button></div>
-        <button class="link" id="nameSkip" type="button">Not now</button>
-      </form>
 
       <label class="drop" id="drop">
         <input type="file" id="picker" multiple>
@@ -157,10 +141,17 @@ enum WebPage {
     <script>
     (() => {
       const key = new URLSearchParams(location.search).get('k') || '';
-      const api = p => p + (p.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(key);
       const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
                       set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
-      let myName = store.get('shareit.name');
+      // Random device ID kept on this phone; the Mac turns it into a pseudonym ("Swift Otter").
+      let deviceId = store.get('shareit.id');
+      if (!deviceId) {
+        const bytes = new Uint8Array(12); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(bytes) : bytes.forEach((_, i) => bytes[i] = Math.random() * 256);
+        deviceId = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+        store.set('shareit.id', deviceId);
+        if (store.get('shareit.id') !== deviceId) deviceId = '';   // storage blocked: let the Mac name us by IP
+      }
+      const api = p => p + (p.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(key) + (deviceId ? '&d=' + deviceId : '');
       const $ = id => document.getElementById(id);
       const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const fmt = n => { if (n < 1024) return n + ' B'; const u = ['KB','MB','GB','TB']; let i = -1; do { n /= 1024; i++ } while (n >= 1024 && i < u.length - 1); return n.toFixed(n < 10 ? 1 : 0) + ' ' + u[i]; };
@@ -175,7 +166,6 @@ enum WebPage {
       };
       const badge = name => { const e = ext(name); return `<div class="badge" style="background:${palette(e)}">${esc(e.slice(0,4) || 'file')}</div>`; };
       const checkIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-      const editIcon = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
       // Type badge underneath; the Mac's Quick Look thumbnail fades in on top when there is one.
       const thumb = (name, src) => `<div class="thumb">${badge(name)}${src ? `<img src="${src}" alt="" loading="lazy" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}</div>`;
       const dlIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
@@ -265,28 +255,10 @@ enum WebPage {
         paintAll(files);
       }
 
-      // ---- Device name (Chrome hides the phone model, so we ask once)
-      let guess = '';
+      // ---- Device pseudonym, assigned by the Mac
       function renderMe(s) {
-        guess = s.you || '';
-        $('meName').innerHTML = guess ? ` · as <b>${esc(guess)}</b> ${editIcon}` : '';
-        if (s.generic && !myName && !store.get('shareit.nameSkipped') && $('namecard').hidden) openNameCard();
+        $('meName').innerHTML = s.you ? ` · as <b>${esc(s.you)}</b>` : '';
       }
-      function openNameCard() {
-        $('nameInput').value = myName;
-        $('namecard').hidden = false;
-      }
-      $('me').addEventListener('click', () => { openNameCard(); $('nameInput').value = myName || guess; $('nameInput').focus(); $('nameInput').select(); });
-      $('namecard').addEventListener('submit', e => {
-        e.preventDefault();
-        const v = $('nameInput').value.trim();
-        if (!v) return;
-        myName = v; store.set('shareit.name', v);
-        $('namecard').hidden = true; $('nameInput').blur();
-        $('meName').innerHTML = ` · as <b>${esc(v)}</b> ${editIcon}`;
-        clearTimeout(pollTimer); poll();
-      });
-      $('nameSkip').addEventListener('click', () => { store.set('shareit.nameSkipped', '1'); $('namecard').hidden = true; });
 
       // ---- Live state polling
       let stopped = false, pollTimer = 0;
@@ -297,7 +269,7 @@ enum WebPage {
       async function poll() {
         if (stopped) return;
         try {
-          const r = await fetch(api('/api/state' + (myName ? '?n=' + encodeURIComponent(myName) : '')), { cache: 'no-store' });
+          const r = await fetch(api('/api/state'), { cache: 'no-store' });
           if (r.status === 401) { stopped = true; $('locked').classList.add('show'); return; }
           const s = await r.json();
           setOnline(true);

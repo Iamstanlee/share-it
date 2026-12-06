@@ -60,7 +60,6 @@ class HomeActions(
     val resume: () -> Unit,
     val openFile: (Uri, String) -> Unit,
     val openDownloads: () -> Unit,
-    val rename: () -> Unit,
     val batterySettings: (() -> Unit)?,
     val disconnect: () -> Unit,
 )
@@ -196,7 +195,7 @@ private fun Header(link: LinkState, mac: String?, device: String, actions: HomeA
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text("ShareIt", style = T.title)
             Text(
-                "${mac ?: "Your Mac"} · as $device",
+                if (device.isNotBlank()) "${mac ?: "Your Mac"} · as $device" else (mac ?: "Your Mac"),
                 style = T.sub.copy(fontSize = 13.sp), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -210,7 +209,6 @@ private fun Header(link: LinkState, mac: String?, device: String, actions: HomeA
                 expanded = menu, onDismissRequest = { menu = false },
                 containerColor = C.Surface2, shape = RoundedCornerShape(14.dp),
             ) {
-                MenuItem("Rename this phone") { menu = false; actions.rename() }
                 MenuItem("Open Downloads") { menu = false; actions.openDownloads() }
                 actions.batterySettings?.let { MenuItem("Allow background activity") { menu = false; it() } }
                 MenuItem("Scan a new code") { menu = false; actions.scan() }

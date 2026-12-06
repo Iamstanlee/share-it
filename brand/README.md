@@ -11,7 +11,7 @@ rendered from that file too, so they always match the apps.
 - `icon/icon-<size>.png`: full-bleed tile, 16–1024 px.
 - `icon/macos/icon-<size>.png`: on the macOS icon grid, with the standard drop shadow.
 - `icon/glyph-{black,white,blue}.png`: the mark alone, for template and monochrome use.
-- `lockups/`: wordmark in Rubik, dark and light, plus a 1200×630 social card.
+- `lockups/`: wordmark in the system font (SF Pro), dark and light, plus a 1200×630 social card.
 - `sheets/small-sizes.png`: 16/32/64/128 px at actual pixels.
 - `index.html`: everything on one page.
 

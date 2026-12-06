@@ -7,7 +7,6 @@ import CoreText
 @main
 struct RenderBrand {
     static func main() {
-        CTFontManagerRegisterFontsForURL(URL(fileURLWithPath: "Resources/Rubik.ttf") as CFURL, .process, nil)
         let out = "brand"
 
         // Icons
@@ -50,12 +49,10 @@ struct RenderBrand {
         try! rep.representation(using: .png, properties: [:])!.write(to: url)
     }
 
-    static func rubik(_ size: CGFloat, _ weight: CGFloat) -> CTFont {
-        let desc = CTFontDescriptorCreateWithAttributes([
-            kCTFontFamilyNameAttribute: "Rubik",
-            kCTFontVariationAttribute: [0x77676874: weight],   // 'wght'
-        ] as CFDictionary)
-        return CTFontCreateWithFontDescriptor(desc, size, nil)
+    /// macOS system font (SF Pro). `weight` uses CSS-style numbers (400 regular, 600 semibold).
+    static func systemFont(_ size: CGFloat, _ weight: CGFloat) -> CTFont {
+        let w: NSFont.Weight = weight >= 650 ? .bold : weight >= 550 ? .semibold : weight >= 450 ? .medium : .regular
+        return NSFont.systemFont(ofSize: size, weight: w) as CTFont
     }
 
     static func text(_ ctx: CGContext, _ s: String, _ font: CTFont, _ color: CGColor, x: CGFloat, baseline y: CGFloat,
@@ -105,8 +102,8 @@ struct RenderBrand {
             ctx.setFillColor(dark ? ink : white); ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
             icon(ctx, in: CGRect(x: 150, y: (CGFloat(H) - s) / 2, width: s, height: s))
             let tx: CGFloat = 150 + s + 70
-            text(ctx, "ShareIt", rubik(168, 600), dark ? white : ink, x: tx, baseline: CGFloat(H) / 2 - 6, kern: -3)
-            text(ctx, "Files between your Mac and Android", rubik(40, 400), dark ? muted : hex(0x5B6170),
+            text(ctx, "ShareIt", systemFont(168, 600), dark ? white : ink, x: tx, baseline: CGFloat(H) / 2 - 6, kern: -3)
+            text(ctx, "Files between your Mac and Android", systemFont(40, 400), dark ? muted : hex(0x5B6170),
                  x: tx + 6, baseline: CGFloat(H) / 2 - 80)
         }, path)
     }
@@ -116,8 +113,8 @@ struct RenderBrand {
             ctx.setFillColor(ink); ctx.fill(CGRect(x: 0, y: 0, width: 1200, height: 630))
             let s: CGFloat = 220
             icon(ctx, in: CGRect(x: (1200 - s) / 2, y: 290, width: s, height: s), shadow: true)
-            text(ctx, "ShareIt", rubik(92, 600), white, x: 600, baseline: 170, align: 0.5, kern: -1.5)
-            text(ctx, "Files between your Mac and Android, over Wi-Fi", rubik(30, 400), muted, x: 600, baseline: 112, align: 0.5)
+            text(ctx, "ShareIt", systemFont(92, 600), white, x: 600, baseline: 170, align: 0.5, kern: -1.5)
+            text(ctx, "Files between your Mac and Android, over Wi-Fi", systemFont(30, 400), muted, x: 600, baseline: 112, align: 0.5)
         }, path)
     }
 }

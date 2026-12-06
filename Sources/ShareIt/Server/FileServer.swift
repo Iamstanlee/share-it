@@ -126,27 +126,11 @@ final class FileServer {
         connection.start()
     }
 
-    // MARK: Device names (accessed on `queue`)
+    // MARK: Device names
 
-    private var reverseNames: [String: String] = [:]   // "" = looked up, nothing useful
-    private var lookupsInFlight: Set<String> = []
-
-    /// Best display name for a phone, plus whether it is only a generic fallback.
-    private func deviceName(host: String, userAgent: String, provided: String?) -> (name: String, generic: Bool) {
-        if let name = DeviceNaming.cleanProvided(provided) { return (name, false) }
-        if let model = DeviceNaming.model(fromUserAgent: userAgent) { return (model, false) }
-        if let name = reverseNames[host], !name.isEmpty { return (name, false) }
-        if reverseNames[host] == nil && !lookupsInFlight.contains(host) {
-            lookupsInFlight.insert(host)
-            DispatchQueue.global(qos: .utility).async {
-                let name = DeviceNaming.reverseLookup(host) ?? ""
-                self.queue.async {
-                    self.lookupsInFlight.remove(host)
-                    self.reverseNames[host] = name
-                }
-            }
-        }
-        return (DeviceNaming.generic(fromUserAgent: userAgent), true)
+    /// Pseudonym for a phone: from the device ID it sends (`d`), or its IP address when it sends none.
+    private func deviceName(host: String, deviceID: String?) -> String {
+        DeviceNaming.pseudonym(for: DeviceNaming.cleanID(deviceID) ?? host)
     }
 
     // MARK: Download tracking per phone (accessed on `queue`)
@@ -189,13 +173,6 @@ final class FileServer {
 
     private lazy var iconPNG = AppIcon.png(pixels: 256, inset: 0)
     private lazy var faviconPNG = AppIcon.png(pixels: 64, inset: 0)
-    private lazy var rubikFont: Data? = {
-        let candidates = [
-            Bundle.main.url(forResource: "Rubik", withExtension: "woff2"),
-            URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("Resources/Rubik.woff2"),
-        ]
-        return candidates.compactMap { $0 }.lazy.compactMap { try? Data(contentsOf: $0) }.first
-    }()
 
     private func emit(_ event: ServerEvent) {
         DispatchQueue.main.async { self.onEvent?(event) }
@@ -215,13 +192,6 @@ final class FileServer {
         case ("GET", "/favicon.png"), ("GET", "/favicon.ico"):
             c.respond(status: 200, body: faviconPNG, contentType: "image/png", cacheable: true)
             return
-        case ("GET", "/font/rubik.woff2"):
-            if let font = rubikFont {
-                c.respond(status: 200, body: font, contentType: "font/woff2", cacheable: true)
-            } else {
-                c.respond(status: 404, body: Data(), contentType: "text/plain")
-            }
-            return
         default:
             break
         }
@@ -237,8 +207,8 @@ final class FileServer {
 
         switch (req.method, req.path) {
         case ("GET", "/api/state"):
-            let device = deviceName(host: req.remoteHost, userAgent: req.userAgent, provided: req.query["n"])
-            emit(.heartbeat(host: req.remoteHost, name: device.name))
+            let name = deviceName(host: req.remoteHost, deviceID: req.query["d"])
+            emit(.heartbeat(host: req.remoteHost, name: name))
             let list: [[String: Any]] = files.compactMap { f in
                 guard let size = Self.fileSize(f.url) else { return nil }
                 let host = req.remoteHost
@@ -246,7 +216,7 @@ final class FileServer {
                         "downloaded": self.downloadedBy[f.id]?.contains(host) ?? false,
                         "downloading": (self.activeDownloads["\(f.id)|\(host)"] ?? 0) > 0]
             }
-            c.respondJSON(["host": hostName, "files": list, "you": device.name, "generic": device.generic])
+            c.respondJSON(["host": hostName, "files": list, "you": name])
 
         case ("POST", "/api/upload"), ("PUT", "/api/upload"):
             handleUpload(req, c, initialBody)

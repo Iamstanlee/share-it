@@ -71,7 +71,7 @@ struct HeaderView: View {
                 .frame(width: 30, height: 30)
 
             Text("ShareIt")
-                .font(.rubik(15, .medium))
+                .font(.ui(15, .medium))
                 .foregroundColor(Theme.text)
 
             Spacer()
@@ -100,7 +100,7 @@ struct StatusPill: View {
         HStack(spacing: 6) {
             PulseDot(color: color, pulsing: state.status == .running)
             Text(label)
-                .font(.rubik(11))
+                .font(.ui(11))
                 .foregroundColor(Theme.muted)
                 .contentTransition(.opacity)
         }
@@ -155,10 +155,10 @@ struct TabBar: View {
                     HStack(spacing: 6) {
                         Image(systemName: tab == .send ? "arrow.up.circle" : "arrow.down.circle")
                             .font(.system(size: 12, weight: .semibold))
-                        Text(tab.rawValue).font(.rubik(12, .medium))
+                        Text(tab.rawValue).font(.ui(12, .medium))
                         if let count = badge(for: tab), count > 0 {
                             Text("\(count)")
-                                .font(.rubik(10, .semibold))
+                                .font(.ui(10, .semibold))
                                 .foregroundColor(Theme.bg)
                                 .padding(.horizontal, 5).padding(.vertical, 1)
                                 .background(Capsule().fill(selected ? Theme.text : Theme.muted))
@@ -204,7 +204,7 @@ struct FooterView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "folder").font(.system(size: 11, weight: .medium))
                     Text(Fmt.prettyPath(state.saveFolder))
-                        .font(.rubik(11))
+                        .font(.ui(11))
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }

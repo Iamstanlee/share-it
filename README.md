@@ -66,4 +66,4 @@ The server listens on port **8642**, or a random free port if that one is taken.
 - `POST /api/upload?k=…&name=…`: raw-body upload, streamed to disk
 - `GET|HEAD /api/file/<id>?k=…`: download, with `Range` support
 
-The phone page uses [Rubik](https://github.com/googlefonts/rubik) (SIL OFL 1.1). It's bundled in the app, so it works without internet access. The app icon, the popover header icon and the web favicon are all drawn by `Sources/ShareIt/Support/AppIcon.swift`.
+The Mac app uses the macOS system font (SF Pro). The Android app and the phone page use the phone's own system font, so no fonts are bundled. The app icon, the popover header icon and the web favicon are all drawn by `Sources/ShareIt/Support/AppIcon.swift`.
