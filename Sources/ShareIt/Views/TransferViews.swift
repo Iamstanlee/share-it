@@ -1,0 +1,343 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+// MARK: - Send tab
+
+struct SendView: View {
+    @EnvironmentObject var state: AppState
+    var dropTargeted: Bool
+
+    var body: some View {
+        VStack(spacing: 10) {
+            DropZone(compact: !state.shared.isEmpty, highlighted: dropTargeted)
+
+            if !state.shared.isEmpty {
+                SectionHeader(title: "Available on phone", actionTitle: "Clear", action: state.unshareAll)
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(spacing: 6) {
+                        ForEach(state.shared) { item in
+                            SharedRow(item: item)
+                                .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity),
+                                                        removal: .opacity.combined(with: .scale(scale: 0.96))))
+                        }
+                    }
+                    .padding(.bottom, 4)
+                }
+            }
+        }
+        .animation(Theme.spring, value: state.shared.isEmpty)
+    }
+}
+
+struct DropZone: View {
+    @EnvironmentObject var state: AppState
+    var compact: Bool
+    var highlighted: Bool
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: state.browseFiles) {
+            Group {
+                if compact {
+                    HStack(spacing: 10) {
+                        icon(size: 30)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Add more files")
+                                .font(.system(size: 12.5, weight: .semibold)).foregroundColor(Theme.text)
+                            Text("Drop here or click to browse")
+                                .font(.system(size: 11)).foregroundColor(Theme.muted)
+                        }
+                        Spacer()
+                        Image(systemName: "plus")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(Theme.muted)
+                    }
+                    .padding(.horizontal, 12)
+                    .frame(height: 52)
+                } else {
+                    VStack(spacing: 10) {
+                        icon(size: 46)
+                        VStack(spacing: 3) {
+                            Text("Drop files to share")
+                                .font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.text)
+                            Text("or click to browse — folders are zipped automatically")
+                                .font(.system(size: 11.5)).foregroundColor(Theme.muted)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 170)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(highlighted ? Theme.accent.opacity(0.08) : (hovering ? Theme.surfaceHover : Theme.surface))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(style: StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
+                    .foregroundColor(highlighted ? Theme.accent.opacity(0.8) : Color.white.opacity(0.13))
+            )
+            .scaleEffect(highlighted ? 1.015 : 1)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { h in withAnimation(.easeOut(duration: 0.15)) { hovering = h } }
+        .animation(Theme.spring, value: highlighted)
+    }
+
+    private func icon(size: CGFloat) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.3, style: .continuous).fill(Theme.accent)
+            Image(systemName: "arrow.up")
+                .font(.system(size: size * 0.42, weight: .bold))
+                .foregroundColor(Theme.bg)
+                .offset(y: highlighted ? -2 : 0)
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+struct SharedRow: View {
+    @EnvironmentObject var state: AppState
+    let item: SharedItem
+
+    var body: some View {
+        FileRow(
+            icon: FileIcon(url: item.sourceURL, preparing: item.isPreparing),
+            title: item.name,
+            subtitle: subtitle,
+            subtitleColor: item.downloads > 0 ? Theme.accent : Theme.muted,
+            progress: nil
+        ) {
+            RowAction(symbol: "xmark", help: "Stop sharing") { state.unshare(item) }
+        }
+        .contextMenu {
+            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.sourceURL]) }
+            Button("Stop Sharing") { state.unshare(item) }
+        }
+    }
+
+    private var subtitle: String {
+        if item.isPreparing { return "Compressing folder…" }
+        let size = Fmt.size(item.size)
+        switch item.downloads {
+        case 0: return "\(size) · Waiting for phone"
+        case 1: return "\(size) · Downloaded"
+        default: return "\(size) · Downloaded \(item.downloads)×"
+        }
+    }
+}
+
+// MARK: - Received tab
+
+struct ReceivedView: View {
+    @EnvironmentObject var state: AppState
+
+    var body: some View {
+        if state.received.isEmpty {
+            VStack(spacing: 12) {
+                Spacer()
+                ZStack {
+                    Circle().fill(Theme.surface).frame(width: 64, height: 64)
+                    Image(systemName: "tray.and.arrow.down")
+                        .font(.system(size: 24, weight: .light))
+                        .foregroundColor(Theme.accent)
+                }
+                VStack(spacing: 4) {
+                    Text("Nothing received yet")
+                        .font(.system(size: 13.5, weight: .semibold)).foregroundColor(Theme.text)
+                    Text("Tap “Send to Mac” on your phone.\nFiles land in \(Fmt.prettyPath(state.saveFolder)).")
+                        .font(.system(size: 11.5)).foregroundColor(Theme.muted)
+                        .multilineTextAlignment(.center)
+                }
+                Spacer()
+                Spacer()
+            }
+            .frame(maxWidth: .infinity)
+        } else {
+            VStack(spacing: 10) {
+                SectionHeader(title: "From phone", actionTitle: "Clear", action: state.clearReceived)
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(spacing: 6) {
+                        ForEach(state.received) { item in
+                            ReceivedRow(item: item)
+                                .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity),
+                                                        removal: .opacity.combined(with: .scale(scale: 0.96))))
+                        }
+                    }
+                    .padding(.bottom, 4)
+                }
+            }
+        }
+    }
+}
+
+struct ReceivedRow: View {
+    @EnvironmentObject var state: AppState
+    let item: ReceivedItem
+
+    var body: some View {
+        FileRow(
+            icon: FileIcon(url: item.url, fallbackName: item.name, preparing: false),
+            title: item.name,
+            subtitle: subtitle,
+            subtitleColor: item.status == .failed ? Theme.danger : Theme.muted,
+            progress: item.status == .receiving ? item.progress : nil
+        ) {
+            switch item.status {
+            case .done:
+                RowAction(symbol: "magnifyingglass", help: "Show in Finder") { state.reveal(item) }
+            case .failed:
+                RowAction(symbol: "xmark", help: "Dismiss") { state.dismiss(item) }
+            case .receiving:
+                EmptyView()
+            }
+        }
+        .onTapGesture(count: 2) { state.open(item) }
+        .contextMenu {
+            if item.status == .done {
+                Button("Open") { state.open(item) }
+                Button("Show in Finder") { state.reveal(item) }
+                Divider()
+            }
+            Button("Remove from List") { state.dismiss(item) }
+        }
+    }
+
+    private var subtitle: String {
+        switch item.status {
+        case .receiving:
+            let elapsed = Date().timeIntervalSince(item.startedAt)
+            let speed = elapsed > 0.5 ? " · \(Fmt.size(Int64(Double(item.received) / elapsed)))/s" : ""
+            return "\(Int(item.progress * 100))% of \(Fmt.size(item.size))\(speed)"
+        case .done:
+            return "\(Fmt.size(item.size)) · \(item.device) · \(Fmt.ago(item.date))"
+        case .failed:
+            return "Transfer interrupted"
+        }
+    }
+}
+
+// MARK: - Shared building blocks
+
+struct SectionHeader: View {
+    let title: String
+    let actionTitle: String
+    let action: () -> Void
+
+    var body: some View {
+        HStack {
+            Text(title.uppercased())
+                .font(.system(size: 10, weight: .semibold))
+                .kerning(0.8)
+                .foregroundColor(Theme.muted)
+            Spacer()
+            Button(actionTitle, action: action)
+                .buttonStyle(.plain)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundColor(Theme.muted)
+        }
+        .padding(.horizontal, 4)
+    }
+}
+
+struct FileRow<Actions: View>: View {
+    let icon: FileIcon
+    let title: String
+    let subtitle: String
+    var subtitleColor: Color = Theme.muted
+    let progress: Double?
+    @ViewBuilder var actions: () -> Actions
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: 10) {
+            icon.frame(width: 30, height: 30)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundColor(Theme.text)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Text(subtitle)
+                    .font(.system(size: 10.5))
+                    .foregroundColor(subtitleColor)
+                    .lineLimit(1)
+                    .monospacedDigit()
+                if let progress {
+                    ProgressBar(value: progress).frame(height: 3).padding(.top, 2)
+                }
+            }
+            Spacer(minLength: 4)
+            actions()
+                .opacity(hovering ? 1 : 0)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .card(cornerRadius: 11, fill: hovering ? Theme.surfaceHover : Theme.surface)
+        .contentShape(Rectangle())
+        .onHover { h in withAnimation(.easeOut(duration: 0.12)) { hovering = h } }
+    }
+}
+
+struct RowAction: View {
+    let symbol: String
+    let help: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundColor(Theme.muted)
+                .frame(width: 24, height: 24)
+                .background(Circle().fill(Color.white.opacity(0.06)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help(help)
+    }
+}
+
+struct ProgressBar: View {
+    var value: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.08))
+                Capsule().fill(Theme.accent)
+                    .frame(width: max(3, geo.size.width * value))
+                    .animation(.linear(duration: 0.15), value: value)
+            }
+        }
+    }
+}
+
+struct FileIcon: View {
+    var url: URL?
+    var fallbackName: String = ""
+    var preparing: Bool
+
+    var body: some View {
+        if preparing {
+            ProgressView().controlSize(.small)
+        } else {
+            Image(nsImage: icon)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+        }
+    }
+
+    private var icon: NSImage {
+        if let url, FileManager.default.fileExists(atPath: url.path) {
+            return NSWorkspace.shared.icon(forFile: url.path)
+        }
+        let ext = (fallbackName as NSString).pathExtension
+        if let type = UTType(filenameExtension: ext) { return NSWorkspace.shared.icon(for: type) }
+        return NSWorkspace.shared.icon(for: .data)
+    }
+}
+
