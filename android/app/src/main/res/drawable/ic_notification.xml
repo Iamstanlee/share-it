@@ -1,5 +1,8 @@
+<!-- ShareIt "Waves" glyph: a file with waves on both sides. White silhouette for the status bar. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="1" android:strokeLineJoin="round"
-        android:pathData="M21.5,2.5L2.5,10.47L10.47,13.23L12,17.52L14.76,21.5Z" />
+    <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="0.6" android:strokeLineJoin="round"
+        android:pathData="M9.3,8.1H13.08L14.7,9.72V15.9H9.3Z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.5" android:strokeLineCap="round"
+        android:pathData="M6.06,7.93A7.2,7.2 0,0 0,6.06 16.07M17.94,7.93A7.2,7.2 0,0 1,17.94 16.07M3.58,6.24A10.2,10.2 0,0 0,3.58 17.76M20.42,6.24A10.2,10.2 0,0 1,20.42 17.76" />
 </vector>

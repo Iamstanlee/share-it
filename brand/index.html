@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShareIt brand</title>
+<style>
+  @font-face { font-family: Rubik; src: url(../Resources/Rubik.woff2) format("woff2"); font-weight: 300 900; }
+  :root { --bg:#0E1015; --surface:#161921; --stroke:rgba(255,255,255,.07); --text:#ECEEF3; --muted:#8B91A1; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Rubik, system-ui, sans-serif; }
+  main { max-width:1080px; margin:0 auto; padding:56px 28px 80px; }
+  h1 { font-weight:600; font-size:40px; margin:0; }
+  h2 { font-weight:500; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:52px 0 18px; }
+  p { color:var(--muted); margin:8px 0 0; font-size:17px; }
+  .hero { display:flex; gap:28px; align-items:center; flex-wrap:wrap; }
+  .hero img.big { width:300px; border-radius:22%; box-shadow:0 20px 60px rgba(0,0,0,.45); }
+  .row { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .glyphs img { width:120px; padding:18px; border-radius:24px; background:var(--surface); border:1px solid var(--stroke); }
+  .glyphs img.light { background:#ECEEF3; }
+  .wide img { width:100%; display:block; border-radius:16px; border:1px solid var(--stroke); margin-bottom:18px; }
+  .swatches { display:flex; gap:14px; flex-wrap:wrap; }
+  .sw { width:150px; border-radius:16px; overflow:hidden; background:var(--surface); border:1px solid var(--stroke); }
+  .sw i { display:block; height:80px; } .sw div { padding:10px 12px; font-size:13px; } .sw small { color:var(--muted); display:block; margin-top:2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ShareIt</h1>
+  <p>Waves: a file broadcasting both ways, Mac <-> Android, over local Wi-Fi.</p>
+
+  <h2>App icon</h2>
+  <div class="hero">
+    <img class="big" src="icon/icon-1024.png" alt="ShareIt icon">
+    <div class="row">
+      <img src="icon/icon-128.png" width="128" alt=""><img src="icon/icon-64.png" width="64" alt="">
+      <img src="icon/icon-32.png" width="32" alt=""><img src="icon/icon-16.png" width="16" alt="">
+    </div>
+  </div>
+
+  <h2>Glyph</h2>
+  <div class="row glyphs">
+    <img class="light" src="icon/glyph-black.png" alt=""><img src="icon/glyph-white.png" alt=""><img src="icon/glyph-blue.png" alt="">
+  </div>
+
+  <h2>Colour</h2>
+  <div class="swatches">
+    <div class="sw"><i style="background:#4C8DFF"></i><div>Electric blue<small>#4C8DFF · primary</small></div></div>
+    <div class="sw"><i style="background:#2C62E3"></i><div>Deep blue<small>#2C62E3 · icon tile</small></div></div>
+    <div class="sw"><i style="background:#3DDC97"></i><div>Live green<small>#3DDC97 · success</small></div></div>
+    <div class="sw"><i style="background:#0E1015"></i><div>Ink<small>#0E1015 · background</small></div></div>
+    <div class="sw"><i style="background:#ECEEF3"></i><div>Text<small>#ECEEF3</small></div></div>
+  </div>
+
+  <h2>Lockups</h2>
+  <div class="wide">
+    <img src="lockups/lockup-dark.png" alt=""><img src="lockups/lockup-light.png" alt=""><img src="lockups/social-card.png" alt="">
+  </div>
+
+  <h2>Small sizes · actual pixels</h2>
+  <div class="wide"><img src="sheets/small-sizes.png" alt="" style="max-width:720px;image-rendering:pixelated"></div>
+</main>
+</body>
+</html>
