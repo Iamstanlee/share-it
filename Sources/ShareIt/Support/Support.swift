@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 import CoreImage
 import CoreImage.CIFilterBuiltins
 import SwiftUI
@@ -76,6 +77,26 @@ enum Fmt {
     }
 }
 
+// MARK: - Font
+
+enum AppFont {
+    /// Registers the bundled Rubik variable font for this process (call once at launch).
+    static func register() {
+        let candidates = [
+            Bundle.main.url(forResource: "Rubik", withExtension: "ttf"),
+            URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("Resources/Rubik.ttf"),
+        ]
+        guard let url = candidates.compactMap({ $0 }).first(where: { FileManager.default.fileExists(atPath: $0.path) }) else { return }
+        CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    }
+}
+
+extension Font {
+    static func rubik(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .custom("Rubik", size: size).weight(weight)
+    }
+}
+
 // MARK: - Theme
 
 enum Theme {
@@ -85,8 +106,8 @@ enum Theme {
     static let stroke = Color.white.opacity(0.07)
     static let text = Color(white: 0.93)
     static let muted = Color(red: 0.55, green: 0.57, blue: 0.63)
-    static let accent = Color(red: 0.24, green: 0.86, blue: 0.59)          // #3DDC97
-    static let accent2 = Color(red: 0.30, green: 0.55, blue: 1.0)          // #4C8DFF
+    static let accent = Color(red: 0.30, green: 0.55, blue: 1.0)           // #4C8DFF electric blue: primary
+    static let ok = Color(red: 0.24, green: 0.86, blue: 0.59)              // #3DDC97 green: live / done
     static let danger = Color(red: 1.0, green: 0.42, blue: 0.42)
 
     static let spring = Animation.spring(response: 0.38, dampingFraction: 0.82)

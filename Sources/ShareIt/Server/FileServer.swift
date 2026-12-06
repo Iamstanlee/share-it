@@ -110,6 +110,8 @@ final class FileServer {
                 break
             }
         }
+        // Advertise over Bonjour so the Android app can find the Mac again when its IP or port changes.
+        listener.service = NWListener.Service(name: hostName, type: "_shareit._tcp")
         listener.newConnectionHandler = { [weak self] nw in self?.accept(nw) }
         self.listener = listener
         listener.start(queue: queue)
@@ -151,6 +153,37 @@ final class FileServer {
 
     private var downloadedBy: [String: Set<String>] = [:]   // file id -> hosts that received the whole file
     private var activeDownloads: [String: Int] = [:]         // "id|host" -> open transfers
+
+    // MARK: Thumbnails (accessed on `queue`)
+
+    private var thumbCache: [String: Data] = [:]
+    private var thumbMisses: Set<String> = []
+
+    private func handleThumb(_ req: HTTPRequest, _ c: HTTPConnection) {
+        let id = String(req.path.dropFirst("/api/thumb/".count))
+        guard let file = files.first(where: { $0.id == id }) else {
+            c.respondJSON(status: 404, ["error": "not found"]); return
+        }
+        if let data = thumbCache[id] {
+            c.respond(status: 200, body: data, contentType: "image/jpeg", cacheable: true); return
+        }
+        if thumbMisses.contains(id) {
+            c.respond(status: 404, body: Data(), contentType: "text/plain"); return
+        }
+        Thumbnailer.jpeg(for: file.url) { [weak self] data in
+            guard let self else { return }
+            self.queue.async {
+                if let data {
+                    if self.thumbCache.count > 200 { self.thumbCache.removeAll() }
+                    self.thumbCache[id] = data
+                    c.respond(status: 200, body: data, contentType: "image/jpeg", cacheable: true)
+                } else {
+                    self.thumbMisses.insert(id)
+                    c.respond(status: 404, body: Data(), contentType: "text/plain")
+                }
+            }
+        }
+    }
 
     // MARK: Static assets
 
@@ -217,6 +250,9 @@ final class FileServer {
 
         case ("POST", "/api/upload"), ("PUT", "/api/upload"):
             handleUpload(req, c, initialBody)
+
+        case ("GET", _) where req.path.hasPrefix("/api/thumb/"):
+            handleThumb(req, c)
 
         case ("GET", _) where req.path.hasPrefix("/api/file/"),
              ("HEAD", _) where req.path.hasPrefix("/api/file/"):

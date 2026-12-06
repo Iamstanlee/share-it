@@ -29,7 +29,7 @@ enum WebPage {
       @font-face{font-family:"Rubik";src:url("/font/rubik.woff2") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
       :root{
         --bg:#0E1015; --surface:#161921; --surface2:#1C2029; --stroke:rgba(255,255,255,.07);
-        --text:#ECEEF3; --muted:#8B91A1; --accent:#3DDC97; --accent2:#4C8DFF; --danger:#FF6B6B;
+        --text:#ECEEF3; --muted:#8B91A1; --accent:#4C8DFF; --ok:#3DDC97; --danger:#FF6B6B;
       }
       *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
       html,body{margin:0;background:var(--bg);color:var(--text);
@@ -37,13 +37,13 @@ enum WebPage {
       body{min-height:100vh;padding:max(18px,env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
       .wrap{max-width:520px;margin:0 auto}
       header{display:flex;align-items:center;gap:12px;margin:4px 2px 22px}
-      .logo{width:42px;height:42px;border-radius:11px;flex:none;box-shadow:0 0 0 1px var(--stroke)}
+      .logo{width:42px;height:42px;border-radius:11px;flex:none}
       .title{flex:1;min-width:0}
       .title h1{font-size:19px;margin:0;font-weight:600;letter-spacing:-.01em}
       .title p{margin:1px 0 0;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .pill{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);background:var(--surface);
         border:1px solid var(--stroke);padding:6px 10px;border-radius:999px;transition:color .3s}
-      .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:pulse 2s infinite}
+      .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:pulse 2s infinite}
       .pill.off .dot{background:var(--danger);animation:none}
       @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,151,.55)}70%{box-shadow:0 0 0 8px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
 
@@ -51,7 +51,7 @@ enum WebPage {
         background:var(--surface);
         border:1px solid var(--stroke);transition:transform .2s ease,border-color .2s}
       .drop:active{transform:scale(.985)}
-      .drop.over{border-color:rgba(61,220,151,.6)}
+      .drop.over{border-color:rgba(255,255,255,.22)}
       .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
       .bubble{width:58px;height:58px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;background:var(--accent)}
       .drop h2{margin:0;font-size:17px;font-weight:600}
@@ -70,33 +70,25 @@ enum WebPage {
       .badge{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:10.5px;font-weight:600;
         letter-spacing:.04em;text-transform:uppercase;color:#0E1015}
       .meta{flex:1;min-width:0}
+      .thumb{position:relative;flex:none;width:42px;height:42px}
+      .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;opacity:0;transition:opacity .25s;background:var(--surface2)}
+      .thumb img.ok{opacity:1}
       .name{font-size:14.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .sub{font-size:12.5px;color:var(--muted);margin-top:2px;display:flex;gap:6px;align-items:center}
       .bar{height:4px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:8px}
       .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:4px;transition:width .15s linear}
       .act{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--stroke)}
       .row:active .act{transform:scale(.94)}
-      .ok{color:var(--accent);display:inline-flex;align-items:center;gap:4px;font-weight:500} .err{color:var(--danger)}
+      .ok{color:var(--ok);display:inline-flex;align-items:center;gap:4px;font-weight:500} .err{color:var(--danger)}
       .ok svg{flex:none}
       .section-head .all{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--stroke);background:var(--surface);
         color:var(--text);font:inherit;font-size:12.5px;font-weight:500;padding:6px 11px;border-radius:999px;cursor:pointer;transition:color .2s,background .2s}
       .section-head .all:active{transform:scale(.96)}
-      .section-head .all.done{color:var(--accent);background:rgba(61,220,151,.08);border-color:rgba(61,220,151,.25);cursor:default}
+      .section-head .all.done{color:var(--ok);cursor:default}
       .section-head .all.busy{color:var(--muted);cursor:default}
       .act{transition:background .25s,color .25s,border-color .25s}
-      .row.done .act{color:var(--accent);background:rgba(61,220,151,.1);border-color:rgba(61,220,151,.3)}
+      .row.done .act{color:var(--ok)}
       .row.done .name{color:var(--muted)}
-      .auto{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--stroke);cursor:pointer}
-      .auto-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-      .auto-text b{font-weight:500;font-size:14px}
-      .auto-text small{color:var(--muted);font-size:12.5px}
-      .auto input{position:absolute;opacity:0;pointer-events:none}
-      .switch{flex:none;position:relative;width:44px;height:26px;border-radius:999px;background:rgba(255,255,255,.12);transition:background .25s}
-      .switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;
-        box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
-      .auto input:checked + .switch{background:var(--accent)}
-      .auto input:checked + .switch::after{transform:translateX(18px)}
-      .auto input:focus-visible + .switch{outline:2px solid rgba(61,220,151,.6);outline-offset:2px}
       .spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:var(--accent);animation:spin .8s linear infinite}
       @keyframes spin{to{transform:rotate(360deg)}}
       .me{background:none;border:0;padding:0;font:inherit;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
@@ -107,8 +99,8 @@ enum WebPage {
       .namecard p{margin:0 0 12px;color:var(--muted);font-size:13px}
       .namerow{display:flex;gap:8px}
       .namerow input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--stroke);border-radius:12px;padding:11px 12px;color:var(--text);font:inherit;outline:none;transition:border-color .2s}
-      .namerow input:focus{border-color:rgba(61,220,151,.55)}
-      .btn{border:0;border-radius:12px;padding:0 16px;font:inherit;font-weight:600;color:#0E1015;background:var(--accent);cursor:pointer}
+      .namerow input:focus{border-color:rgba(255,255,255,.22)}
+      .btn{border:0;border-radius:12px;padding:0 16px;font:inherit;font-weight:600;color:#fff;background:var(--accent);cursor:pointer}
       .btn:active{transform:scale(.97)}
       .link{background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;margin-top:10px;padding:0;cursor:pointer}
       .empty{padding:26px 16px;text-align:center;color:var(--muted);font-size:13.5px;border:1px dashed var(--stroke);border-radius:16px}
@@ -136,7 +128,7 @@ enum WebPage {
 
       <label class="drop" id="drop">
         <input type="file" id="picker" multiple>
-        <div class="bubble"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0E1015" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+        <div class="bubble"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
         <h2>Send to Mac</h2>
         <p>Tap to choose photos, videos or any files</p>
       </label>
@@ -148,10 +140,6 @@ enum WebPage {
 
       <div class="section">
         <div class="section-head"><h3>From your Mac</h3><button class="all" id="dlAll" type="button" hidden></button></div>
-        <label class="auto" for="autoToggle">
-          <span class="auto-text"><b>Auto-download</b><small>New files from your Mac save automatically while this page is open</small></span>
-          <input type="checkbox" id="autoToggle"><span class="switch" aria-hidden="true"></span>
-        </label>
         <div class="list" id="files"><div class="empty" id="empty">Files you drop into ShareIt on your Mac will appear here.</div></div>
       </div>
 
@@ -160,7 +148,7 @@ enum WebPage {
 
     <div class="locked" id="locked">
       <div>
-        <div class="bubble"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0E1015" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        <div class="bubble"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
         <h2>Link expired</h2>
         <p>Scan the QR code in the ShareIt menu on your Mac to reconnect.</p>
       </div>
@@ -179,7 +167,7 @@ enum WebPage {
       const ext = name => { const m = /\.([a-z0-9]{1,5})$/i.exec(name); return m ? m[1].toLowerCase() : ''; };
       const palette = e => {
         if (/^(jpe?g|png|gif|heic|webp|bmp|svg|tiff?)$/.test(e)) return '#3DDC97';
-        if (/^(mp4|mov|mkv|avi|webm|m4v|3gp)$/.test(e)) return '#4C8DFF';
+        if (/^(mp4|mov|mkv|avi|webm|m4v|3gp)$/.test(e)) return '#38BDF8';
         if (/^(mp3|m4a|wav|flac|aac|ogg|opus)$/.test(e)) return '#C084FC';
         if (/^(zip|rar|7z|tar|gz|apk|dmg)$/.test(e)) return '#FBBF24';
         if (/^(pdf|docx?|xlsx?|pptx?|txt|md|csv|pages|key|numbers)$/.test(e)) return '#FF8A65';
@@ -188,6 +176,8 @@ enum WebPage {
       const badge = name => { const e = ext(name); return `<div class="badge" style="background:${palette(e)}">${esc(e.slice(0,4) || 'file')}</div>`; };
       const checkIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
       const editIcon = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
+      // Type badge underneath; the Mac's Quick Look thumbnail fades in on top when there is one.
+      const thumb = (name, src) => `<div class="thumb">${badge(name)}${src ? `<img src="${src}" alt="" loading="lazy" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}</div>`;
       const dlIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
 
       // ---- Files from Mac (keyed diff so rows animate smoothly)
@@ -225,19 +215,11 @@ enum WebPage {
           : done === files.length ? `${checkIcon}All downloaded` : '<span class="spin" style="width:12px;height:12px"></span>Downloading…';
       }
 
-      // ---- Auto-download: each new file is tried once per page session while the page is visible
-      let auto = store.get('shareit.auto') !== '0';
+      // ---- Auto-download (always on): each new file is tried once per page session while the page is visible
       const attempted = new Set((() => { try { return JSON.parse(sessionStorage.getItem('shareit.attempted') || '[]'); } catch (e) { return []; } })());
       const saveAttempted = () => { try { sessionStorage.setItem('shareit.attempted', JSON.stringify([...attempted].slice(-500))); } catch (e) {} };
-      $('autoToggle').checked = auto;
-      $('autoToggle').addEventListener('change', e => {
-        auto = e.target.checked;
-        store.set('shareit.auto', auto ? '1' : '0');
-        if (auto) autoDownload(lastFiles);
-      });
-
       function autoDownload(files) {
-        if (!auto || document.hidden) return;
+        if (document.hidden) return;
         const todo = files.filter(f => !attempted.has(f.id) && stateOf(f) === 'idle');
         if (!todo.length) return;
         todo.forEach(f => attempted.add(f.id));
@@ -270,7 +252,7 @@ enum WebPage {
             el.className = 'row';
             el.href = api('/api/file/' + encodeURIComponent(f.id));
             el.setAttribute('download', f.name);
-            el.innerHTML = `${badge(f.name)}<div class="meta"><div class="name">${esc(f.name)}</div><div class="sub">${fmt(f.size)}</div></div><div class="act">${dlIcon}</div>`;
+            el.innerHTML = `${thumb(f.name, api('/api/thumb/' + encodeURIComponent(f.id)))}<div class="meta"><div class="name">${esc(f.name)}</div><div class="sub">${fmt(f.size)}</div></div><div class="act">${dlIcon}</div>`;
             el.addEventListener('click', () => { tapped.set(f.id, Date.now()); setTimeout(() => renderFiles(lastFiles), 0); });
             rows.set(f.id, el);
           }
@@ -337,7 +319,8 @@ enum WebPage {
         for (const file of fileList) {
           const el = document.createElement('div');
           el.className = 'row';
-          el.innerHTML = `${badge(file.name)}<div class="meta"><div class="name">${esc(file.name)}</div><div class="sub"><span class="st">Waiting…</span></div><div class="bar"><i></i></div></div>`;
+          const local = /^image\//.test(file.type) ? URL.createObjectURL(file) : '';
+          el.innerHTML = `${thumb(file.name, local)}<div class="meta"><div class="name">${esc(file.name)}</div><div class="sub"><span class="st">Waiting…</span></div><div class="bar"><i></i></div></div>`;
           $('uploads').prepend(el);
           queue.push({ file, el }); pending++;
         }

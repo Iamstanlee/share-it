@@ -16,6 +16,8 @@
     <key>NSHighResolutionCapable</key><true/>
     <key>NSLocalNetworkUsageDescription</key>
     <string>ShareIt runs a small server on your local network so your phone can send and receive files.</string>
+    <key>NSBonjourServices</key>
+    <array><string>_shareit._tcp</string></array>
     <key>NSHumanReadableCopyright</key><string>© 2026 Beanslabs</string>
 </dict>
 </plist>

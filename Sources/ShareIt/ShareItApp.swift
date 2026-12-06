@@ -4,6 +4,10 @@ import SwiftUI
 struct ShareItApp: App {
     @StateObject private var state = AppState()
 
+    init() {
+        AppFont.register()
+    }
+
     var body: some Scene {
         MenuBarExtra {
             ContentView()

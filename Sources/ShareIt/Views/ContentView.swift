@@ -36,7 +36,7 @@ struct ContentView: View {
     @ViewBuilder private var dropOverlay: some View {
         if dropTargeted {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(Theme.accent.opacity(0.8), lineWidth: 2)
+                .strokeBorder(Color.white.opacity(0.18), lineWidth: 1.5)
                 .padding(4)
                 .allowsHitTesting(false)
                 .transition(.opacity)
@@ -69,10 +69,9 @@ struct HeaderView: View {
                 .resizable()
                 .interpolation(.high)
                 .frame(width: 30, height: 30)
-                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(Theme.stroke))
 
             Text("ShareIt")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.rubik(15, .medium))
                 .foregroundColor(Theme.text)
 
             Spacer()
@@ -91,8 +90,8 @@ struct StatusPill: View {
         case .noNetwork: return ("No network", Theme.danger)
         case .failed: return ("Error", Theme.danger)
         case .running:
-            if state.isTransferring { return ("Receiving", Theme.accent2) }
-            return state.connectedDevice != nil ? ("Connected", Theme.accent) : ("Ready", Theme.accent)
+            if state.isTransferring { return ("Receiving", Theme.accent) }
+            return state.connectedDevice != nil ? ("Connected", Theme.ok) : ("Ready", Theme.ok)
         }
     }
 
@@ -101,7 +100,7 @@ struct StatusPill: View {
         HStack(spacing: 6) {
             PulseDot(color: color, pulsing: state.status == .running)
             Text(label)
-                .font(.system(size: 11, weight: .medium))
+                .font(.rubik(11))
                 .foregroundColor(Theme.muted)
                 .contentTransition(.opacity)
         }
@@ -156,10 +155,10 @@ struct TabBar: View {
                     HStack(spacing: 6) {
                         Image(systemName: tab == .send ? "arrow.up.circle" : "arrow.down.circle")
                             .font(.system(size: 12, weight: .semibold))
-                        Text(tab.rawValue).font(.system(size: 12, weight: .semibold))
+                        Text(tab.rawValue).font(.rubik(12, .medium))
                         if let count = badge(for: tab), count > 0 {
                             Text("\(count)")
-                                .font(.system(size: 10, weight: .bold))
+                                .font(.rubik(10, .semibold))
                                 .foregroundColor(Theme.bg)
                                 .padding(.horizontal, 5).padding(.vertical, 1)
                                 .background(Capsule().fill(selected ? Theme.text : Theme.muted))
@@ -205,7 +204,7 @@ struct FooterView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "folder").font(.system(size: 11, weight: .medium))
                     Text(Fmt.prettyPath(state.saveFolder))
-                        .font(.system(size: 11))
+                        .font(.rubik(11))
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }

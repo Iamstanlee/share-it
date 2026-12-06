@@ -43,9 +43,9 @@ struct DropZone: View {
                         icon(size: 30)
                         VStack(alignment: .leading, spacing: 1) {
                             Text("Add more files")
-                                .font(.system(size: 12.5, weight: .semibold)).foregroundColor(Theme.text)
+                                .font(.rubik(12.5, .medium)).foregroundColor(Theme.text)
                             Text("Drop here or click to browse")
-                                .font(.system(size: 11)).foregroundColor(Theme.muted)
+                                .font(.rubik(11)).foregroundColor(Theme.muted)
                         }
                         Spacer()
                         Image(systemName: "plus")
@@ -59,9 +59,9 @@ struct DropZone: View {
                         icon(size: 46)
                         VStack(spacing: 3) {
                             Text("Drop files to share")
-                                .font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.text)
+                                .font(.rubik(14, .medium)).foregroundColor(Theme.text)
                             Text("or click to browse — folders are zipped automatically")
-                                .font(.system(size: 11.5)).foregroundColor(Theme.muted)
+                                .font(.rubik(11.5)).foregroundColor(Theme.muted)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -71,12 +71,12 @@ struct DropZone: View {
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(highlighted ? Theme.accent.opacity(0.08) : (hovering ? Theme.surfaceHover : Theme.surface))
+                    .fill(highlighted || hovering ? Theme.surfaceHover : Theme.surface)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(style: StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
-                    .foregroundColor(highlighted ? Theme.accent.opacity(0.8) : Color.white.opacity(0.13))
+                    .foregroundColor(Color.white.opacity(highlighted ? 0.28 : 0.13))
             )
             .scaleEffect(highlighted ? 1.015 : 1)
             .contentShape(Rectangle())
@@ -91,7 +91,7 @@ struct DropZone: View {
             RoundedRectangle(cornerRadius: size * 0.3, style: .continuous).fill(Theme.accent)
             Image(systemName: "arrow.up")
                 .font(.system(size: size * 0.42, weight: .bold))
-                .foregroundColor(Theme.bg)
+                .foregroundColor(.white)
                 .offset(y: highlighted ? -2 : 0)
         }
         .frame(width: size, height: size)
@@ -107,7 +107,7 @@ struct SharedRow: View {
             icon: FileIcon(url: item.sourceURL, preparing: item.isPreparing),
             title: item.name,
             subtitle: subtitle,
-            subtitleColor: item.downloads > 0 ? Theme.accent : Theme.muted,
+            subtitleColor: item.downloads > 0 ? Theme.ok : Theme.muted,
             progress: nil
         ) {
             RowAction(symbol: "xmark", help: "Stop sharing") { state.unshare(item) }
@@ -146,9 +146,9 @@ struct ReceivedView: View {
                 }
                 VStack(spacing: 4) {
                     Text("Nothing received yet")
-                        .font(.system(size: 13.5, weight: .semibold)).foregroundColor(Theme.text)
+                        .font(.rubik(13.5, .medium)).foregroundColor(Theme.text)
                     Text("Tap “Send to Mac” on your phone.\nFiles land in \(Fmt.prettyPath(state.saveFolder)).")
-                        .font(.system(size: 11.5)).foregroundColor(Theme.muted)
+                        .font(.rubik(11.5)).foregroundColor(Theme.muted)
                         .multilineTextAlignment(.center)
                 }
                 Spacer()
@@ -229,13 +229,13 @@ struct SectionHeader: View {
     var body: some View {
         HStack {
             Text(title.uppercased())
-                .font(.system(size: 10, weight: .semibold))
+                .font(.rubik(10, .medium))
                 .kerning(0.8)
                 .foregroundColor(Theme.muted)
             Spacer()
             Button(actionTitle, action: action)
                 .buttonStyle(.plain)
-                .font(.system(size: 11, weight: .medium))
+                .font(.rubik(11))
                 .foregroundColor(Theme.muted)
         }
         .padding(.horizontal, 4)
@@ -253,15 +253,15 @@ struct FileRow<Actions: View>: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            icon.frame(width: 30, height: 30)
+            icon.frame(width: 34, height: 34)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 12.5, weight: .medium))
+                    .font(.rubik(12.5))
                     .foregroundColor(Theme.text)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Text(subtitle)
-                    .font(.system(size: 10.5))
+                    .font(.rubik(10.5))
                     .foregroundColor(subtitleColor)
                     .lineLimit(1)
                     .monospacedDigit()
@@ -315,23 +315,46 @@ struct ProgressBar: View {
     }
 }
 
+/// Quick Look thumbnail for photos, videos and documents; Finder icon otherwise.
 struct FileIcon: View {
     var url: URL?
     var fallbackName: String = ""
     var preparing: Bool
 
+    @State private var thumbnail: NSImage?
+    @State private var isPreview = false
+
     var body: some View {
-        if preparing {
-            ProgressView().controlSize(.small)
-        } else {
-            Image(nsImage: icon)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
+        Group {
+            if preparing {
+                ProgressView().controlSize(.small)
+            } else if let thumbnail, isPreview {
+                Image(nsImage: thumbnail)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFill()
+                    .frame(width: 34, height: 34)
+                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .transition(.opacity)
+            } else {
+                Image(nsImage: thumbnail ?? fallbackIcon)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+            }
+        }
+        .task(id: url) {
+            guard let url, FileManager.default.fileExists(atPath: url.path) else { return }
+            if let (image, preview) = await Thumbnailer.image(for: url, points: 34, scale: 2) {
+                withAnimation(.easeOut(duration: 0.2)) {
+                    thumbnail = image
+                    isPreview = preview
+                }
+            }
         }
     }
 
-    private var icon: NSImage {
+    private var fallbackIcon: NSImage {
         if let url, FileManager.default.fileExists(atPath: url.path) {
             return NSWorkspace.shared.icon(forFile: url.path)
         }

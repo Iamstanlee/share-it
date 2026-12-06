@@ -14,6 +14,25 @@ Chrome on Android hides the phone model (every phone reports `Android 10; K`). T
 2. The model in the user agent, when the browser still includes it (e.g. Samsung Internet).
 3. The phone's hostname from your router's reverse DNS.
 
+## Android app (optional)
+
+The phone page works in any browser. The native Android app in `android/` adds what a web page can't do:
+
+- **Hands-off downloads:** a foreground service keeps the phone connected, and new files from the Mac save to `Downloads/ShareIt` even when the app is closed or the screen is off.
+- **Send from anywhere:** "ShareIt" appears in Android's Share menu, so you can share straight from Gallery, Files and other apps.
+- **Real device name:** the phone's name (e.g. "Pixel 8 Pro") shows on the Mac.
+- **Follows the Mac:** if the Mac's IP address or port changes, the app finds it again over Bonjour (`_shareit._tcp`) and keeps the same key.
+
+Pair it once by scanning the QR code from the Mac's menu (or paste the link from ⋯ → Copy Link). The app needs Android 10 or later.
+
+```bash
+cd android
+./gradlew assembleRelease     # → app/build/outputs/apk/release/app-release.apk (~3 MB)
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+The release APK is signed with your local debug key so it can be sideloaded right away. Set up a real signing config before publishing it anywhere. If your phone's maker aggressively kills background apps (Samsung, Xiaomi, etc.), use ⋯ → *Allow background activity* in the app.
+
 ## Build & run
 
 Requires macOS 13+ and Xcode (or the Swift toolchain).
