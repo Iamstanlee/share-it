@@ -128,14 +128,15 @@ fun HomeScreen(actions: HomeActions) {
                 if (files.isNotEmpty()) {
                     val states = files.map(::stateOf)
                     val idle = states.count { it == DlState.Idle }
-                    val allDone = states.all { it == DlState.Done }
+                    val done = states.count { it == DlState.Done }
+                    val allDone = done == files.size
                     when {
                         idle > 0 -> Chip(
                             if (idle == files.size) "Download all" else "Download $idle more",
                             icon = R.drawable.ic_arrow_down,
                             onClick = { SyncEngine.downloadAll() },
                         )
-                        allDone -> Chip("All downloaded", icon = R.drawable.ic_check, color = C.Ok, onClick = null)
+                        allDone -> Chip("$done/${files.size}", icon = R.drawable.ic_check_filled, color = C.Ok, onClick = null)
                         else -> Chip("Downloading…", color = C.Muted, busy = true, onClick = null)
                     }
                 }
@@ -191,8 +192,7 @@ fun HomeScreen(actions: HomeActions) {
 private fun Header(link: LinkState, mac: String?, device: String, actions: HomeActions) {
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(bottom = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-        Image(painterResource(R.drawable.ic_app_logo), null, Modifier.size(42.dp))
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text("ShareIt", style = T.title)
             Text(
                 if (device.isNotBlank()) "${mac ?: "Your Mac"} · as $device" else (mac ?: "Your Mac"),
@@ -279,10 +279,7 @@ private fun SendCard(onPick: () -> Unit) {
             Modifier.fillMaxWidth().padding(vertical = 30.dp, horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(
-                Modifier.size(58.dp).clip(RoundedCornerShape(18.dp)).background(C.Accent),
-                contentAlignment = Alignment.Center,
-            ) { Icon(painterResource(R.drawable.ic_arrow_up), null, tint = Color.White, modifier = Modifier.size(26.dp)) }
+            WavingLogo(64.dp)
             Spacer(Modifier.height(14.dp))
             Text("Send to Mac", style = T.heading)
             Spacer(Modifier.height(6.dp))

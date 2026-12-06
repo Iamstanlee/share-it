@@ -242,3 +242,32 @@ fun PrimaryButton(text: String, @DrawableRes icon: Int? = null, modifier: Modifi
         Text(text, style = T.button.copy(color = Color.White), textAlign = TextAlign.Center)
     }
 }
+
+/** The app logo with its waves rippling outward from the document (same geometry as AppIcon.swift). */
+@Composable
+fun WavingLogo(size: Dp) {
+    val transition = rememberInfiniteTransition(label = "waves")
+    val t by transition.animateFloat(
+        0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart), label = "t",
+    )
+    Box(Modifier.size(size)) {
+        androidx.compose.foundation.Image(painterResource(app.beanslabs.shareit.R.drawable.ic_app_logo_base), null, Modifier.size(size))
+        androidx.compose.foundation.Canvas(Modifier.size(size)) {
+            val w = this.size.width
+            val span = 0.6f * 180f / Math.PI.toFloat()           // ±0.6 rad, in degrees
+            listOf(0.24f to 0.85f, 0.34f to 0.5f).forEachIndexed { i, (radius, rest) ->
+                var phase = (t - i * 0.22f) % 1f
+                if (phase < 0) phase += 1f
+                val s = kotlin.math.sin(Math.PI * phase).toFloat()
+                val alpha = rest * (0.25f + 0.75f * s * s)
+                val r = radius * w
+                val topLeft = androidx.compose.ui.geometry.Offset(w / 2 - r, w / 2 - r)
+                val arcSize = androidx.compose.ui.geometry.Size(2 * r, 2 * r)
+                val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 0.05f * w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                for (start in listOf(-span, 180f - span)) {
+                    drawArc(Color.White.copy(alpha = alpha), start, 2 * span, useCenter = false, topLeft = topLeft, size = arcSize, style = stroke)
+                }
+            }
+        }
+    }
+}

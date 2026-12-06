@@ -173,6 +173,7 @@ final class FileServer {
 
     private lazy var iconPNG = AppIcon.png(pixels: 256, inset: 0)
     private lazy var faviconPNG = AppIcon.png(pixels: 64, inset: 0)
+    private lazy var logoBasePNG = AppIcon.png(pixels: 192, inset: 0, waves: false)   // waves animated by the page
 
     private func emit(_ event: ServerEvent) {
         DispatchQueue.main.async { self.onEvent?(event) }
@@ -185,6 +186,9 @@ final class FileServer {
         case ("GET", "/"), ("GET", "/index.html"):
             c.respond(status: 200, body: Data(WebPage.html(hostName: hostName).utf8),
                       contentType: "text/html; charset=utf-8")
+            return
+        case ("GET", "/logo-base.png"):
+            c.respond(status: 200, body: logoBasePNG, contentType: "image/png", cacheable: true)
             return
         case ("GET", "/icon.png"), ("GET", "/apple-touch-icon.png"):
             c.respond(status: 200, body: iconPNG, contentType: "image/png", cacheable: true)

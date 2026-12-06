@@ -9,10 +9,7 @@ Nothing to install on the phone: scan the QR code and the phone's browser become
 
 ### Device names
 
-Chrome on Android hides the phone model (every phone reports `Android 10; K`). The browser API that exposes the model only works on HTTPS pages. ShareIt works out a name from, in order:
-1. A name typed on the phone. The page asks once if nothing better is found, and you can tap the name in its header to change it.
-2. The model in the user agent, when the browser still includes it (e.g. Samsung Internet).
-3. The phone's hostname from your router's reverse DNS.
+Phones appear under a friendly pseudonym such as "Swift Otter", never their real name. Each phone keeps a random device ID: the phone page stores it in the browser, and the Android app stores it in its settings. The Mac turns that ID into a name from a preset list of 24 adjectives × 24 animals. The same phone always gets the same name, even after the Mac restarts. Phones that can't store an ID are named from their IP address.
 
 ## Android app (optional)
 
@@ -20,7 +17,6 @@ The phone page works in any browser. The native Android app in `android/` adds w
 
 - **Hands-off downloads:** a foreground service keeps the phone connected, and new files from the Mac save to `Downloads/ShareIt` even when the app is closed or the screen is off.
 - **Send from anywhere:** "ShareIt" appears in Android's Share menu, so you can share straight from Gallery, Files and other apps.
-- **Real device name:** the phone's name (e.g. "Pixel 8 Pro") shows on the Mac.
 - **Follows the Mac:** if the Mac's IP address or port changes, the app finds it again over Bonjour (`_shareit._tcp`) and keeps the same key.
 
 Pair it once by scanning the QR code from the Mac's menu (or paste the link from ⋯ → Copy Link). The app needs Android 10 or later.

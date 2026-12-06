@@ -20,6 +20,8 @@ struct MakeIcon {
                 try write(AppIcon.adaptiveBackground(pixels: px), res.appendingPathComponent("mipmap-\(dpi)/ic_launcher_background.png"))
             }
             try write(AppIcon.bitmap(pixels: 384, inset: 0), res.appendingPathComponent("drawable-nodpi/ic_app_logo.png"))
+            // Logo without waves; the app animates the waves on top (send empty state).
+            try write(AppIcon.bitmap(pixels: 384, inset: 0, waves: false), res.appendingPathComponent("drawable-nodpi/ic_app_logo_base.png"))
             return
         }
         let out = URL(fileURLWithPath: args[1])

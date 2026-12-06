@@ -55,8 +55,9 @@ struct DropZone: View {
                     .padding(.horizontal, 12)
                     .frame(height: 52)
                 } else {
-                    VStack(spacing: 10) {
-                        icon(size: 46)
+                    VStack(spacing: 12) {
+                        WavingLogo(size: 56)
+                            .shadow(color: .black.opacity(0.35), radius: 8, y: 4)
                         VStack(spacing: 3) {
                             Text("Drop files to share")
                                 .font(.ui(14, .medium)).foregroundColor(Theme.text)
@@ -364,3 +365,37 @@ struct FileIcon: View {
     }
 }
 
+
+/// The app logo with its waves rippling outward from the document. The waves are drawn live on top of the
+/// wave-less logo; their opacity is computed from the clock, so reopening the menu never stacks animations.
+struct WavingLogo: View {
+    var size: CGFloat
+    private static let base = AppIcon.image(points: 64, waves: false)
+    private static let period = 1.8
+
+    var body: some View {
+        ZStack {
+            Image(nsImage: Self.base).resizable().interpolation(.high)
+            TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
+                let t = timeline.date.timeIntervalSinceReferenceDate / Self.period
+                Canvas { ctx, canvas in
+                    let w = canvas.width, c = CGPoint(x: w / 2, y: w / 2)
+                    for (i, wave) in AppIcon.waves.enumerated() {
+                        let phase = (t - Double(i) * 0.22).truncatingRemainder(dividingBy: 1)
+                        let pulse = pow(sin(.pi * phase), 2)           // 0 → 1 → 0 once per period
+                        let alpha = wave.alpha * (0.25 + 0.75 * pulse)
+                        for side in [CGFloat.pi, 0] {
+                            var arc = Path()
+                            arc.addArc(center: c, radius: wave.radius * w,
+                                       startAngle: .radians(side - AppIcon.waveSpan), endAngle: .radians(side + AppIcon.waveSpan),
+                                       clockwise: false)
+                            ctx.stroke(arc, with: .color(.white.opacity(alpha)),
+                                       style: StrokeStyle(lineWidth: AppIcon.waveWidth * w, lineCap: .round))
+                        }
+                    }
+                }
+            }
+        }
+        .frame(width: size, height: size)
+    }
+}

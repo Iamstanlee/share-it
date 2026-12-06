@@ -35,7 +35,6 @@ enum WebPage {
       body{min-height:100vh;padding:max(18px,env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
       .wrap{max-width:520px;margin:0 auto}
       header{display:flex;align-items:center;gap:12px;margin:4px 2px 22px}
-      .logo{width:42px;height:42px;border-radius:11px;flex:none}
       .title{flex:1;min-width:0}
       .title h1{font-size:19px;margin:0;font-weight:600;letter-spacing:-.01em}
       .title p{margin:1px 0 0;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -52,6 +51,14 @@ enum WebPage {
       .drop.over{border-color:rgba(255,255,255,.22)}
       .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
       .bubble{width:58px;height:58px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;background:var(--accent)}
+      /* App logo with its waves rippling outward (same timing as the Mac and Android apps) */
+      .wave-logo{position:relative;width:64px;height:64px;margin:0 auto 14px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+      .wave-logo img,.wave-logo svg{position:absolute;inset:0;width:100%;height:100%}
+      .wave-logo img{border-radius:22.5%}
+      .wave-logo path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.25;animation:wave 1.8s ease-in-out infinite}
+      .wave-logo .outer path{animation-delay:.4s}
+      @keyframes wave{0%,100%{opacity:.25}50%{opacity:1}}
+      @media (prefers-reduced-motion:reduce){.wave-logo path{animation:none;opacity:1}}
       .drop h2{margin:0;font-size:17px;font-weight:600}
       .drop p{margin:6px 0 0;color:var(--muted);font-size:13.5px}
 
@@ -105,14 +112,16 @@ enum WebPage {
     <body>
     <div class="wrap">
       <header>
-        <img class="logo" src="/icon.png" alt="" width="42" height="42">
         <div class="title"><h1>ShareIt</h1><p><span class="me" id="me">{{HOST}}<span id="meName"></span></span></p></div>
         <div class="pill" id="pill"><span class="dot"></span><span id="pillText">Live</span></div>
       </header>
 
       <label class="drop" id="drop">
         <input type="file" id="picker" multiple>
-        <div class="bubble"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+        <div class="wave-logo"><img src="/logo-base.png" alt=""><svg viewBox="0 0 100 100" aria-hidden="true">
+          <g opacity=".85"><path d="M30.19,36.45A24,24 0 0,0 30.19,63.55"/><path d="M69.81,36.45A24,24 0 0,1 69.81,63.55"/></g>
+          <g opacity=".5" class="outer"><path d="M21.94,30.8A34,34 0 0,0 21.94,69.2"/><path d="M78.06,30.8A34,34 0 0,1 78.06,69.2"/></g>
+        </svg></div>
         <h2>Send to Mac</h2>
         <p>Tap to choose photos, videos or any files</p>
       </label>

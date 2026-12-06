@@ -61,15 +61,9 @@ struct ContentView: View {
 
 struct HeaderView: View {
     @EnvironmentObject var state: AppState
-    private static let icon = AppIcon.image(points: 30)
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(nsImage: Self.icon)
-                .resizable()
-                .interpolation(.high)
-                .frame(width: 30, height: 30)
-
             Text("ShareIt")
                 .font(.ui(15, .medium))
                 .foregroundColor(Theme.text)

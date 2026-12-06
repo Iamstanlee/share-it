@@ -13,8 +13,12 @@ enum AppIcon {
     static let fold = CGColor(srgbRed: 0.812, green: 0.878, blue: 1.000, alpha: 1)        // #CFE0FF
     static let shadow = CGColor(srgbRed: 0.04, green: 0.13, blue: 0.44, alpha: 0.35)
 
+    /// Wave radii (tile units) and their resting opacity. Line width is 0.05 tile; each arc spans ±0.6 rad.
+    static let waves: [(radius: CGFloat, alpha: CGFloat)] = [(0.24, 0.85), (0.34, 0.5)]
+    static let waveWidth: CGFloat = 0.05, waveSpan: CGFloat = 0.6
+
     /// Full icon: tile + mark. `inset` is the transparent margin (0.1 = macOS icon grid; 0 fills the canvas).
-    static func bitmap(pixels px: Int, inset insetFraction: CGFloat = 0.1) -> NSBitmapImageRep {
+    static func bitmap(pixels px: Int, inset insetFraction: CGFloat = 0.1, waves: Bool = true) -> NSBitmapImageRep {
         render(pixels: px) { ctx, s in
             let inset = s * insetFraction
             let body = CGRect(x: inset, y: inset, width: s - 2 * inset, height: s - 2 * inset)
@@ -30,7 +34,7 @@ enum AppIcon {
             ctx.addPath(tile); ctx.clip()
             drawLight(ctx, in: body)
             ctx.restoreGState()
-            drawMark(ctx, in: body)
+            drawMark(ctx, in: body, waves: waves)
         }
     }
 
@@ -69,19 +73,19 @@ enum AppIcon {
     }
 
     /// Waves on both sides of a document. Geometry in tile units (0…1, y from the top).
-    private static func drawMark(_ ctx: CGContext, in body: CGRect, mono: CGColor? = nil) {
+    private static func drawMark(_ ctx: CGContext, in body: CGRect, mono: CGColor? = nil, waves: Bool = true) {
         let w = body.width
         func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: body.minX + x * w, y: body.maxY - y * w) }
         let center = p(0.5, 0.5)
 
         // Waves: inner pair stronger, outer pair fainter.
-        for (r, alpha) in [(0.24, 0.85), (0.34, 0.5)] as [(CGFloat, CGFloat)] {
+        for (r, alpha) in waves ? Self.waves : [] {
             for side in [CGFloat.pi, 0] {
                 let arc = CGMutablePath()
-                arc.addArc(center: center, radius: r * w, startAngle: side - 0.6, endAngle: side + 0.6, clockwise: false)
+                arc.addArc(center: center, radius: r * w, startAngle: side - waveSpan, endAngle: side + waveSpan, clockwise: false)
                 ctx.addPath(arc)
                 ctx.setStrokeColor(mono ?? paper.copy(alpha: alpha)!)
-                ctx.setLineWidth(w * 0.05); ctx.setLineCap(.round)
+                ctx.setLineWidth(w * waveWidth); ctx.setLineCap(.round)
                 ctx.strokePath()
             }
         }
@@ -126,13 +130,13 @@ enum AppIcon {
         return rep
     }
 
-    static func png(pixels: Int, inset: CGFloat = 0.1) -> Data {
-        bitmap(pixels: pixels, inset: inset).representation(using: .png, properties: [:])!
+    static func png(pixels: Int, inset: CGFloat = 0.1, waves: Bool = true) -> Data {
+        bitmap(pixels: pixels, inset: inset, waves: waves).representation(using: .png, properties: [:])!
     }
 
-    static func image(points: CGFloat, inset: CGFloat = 0) -> NSImage {
+    static func image(points: CGFloat, inset: CGFloat = 0, waves: Bool = true) -> NSImage {
         let img = NSImage(size: NSSize(width: points, height: points))
-        img.addRepresentation(bitmap(pixels: Int(points * 3), inset: inset))
+        img.addRepresentation(bitmap(pixels: Int(points * 3), inset: inset, waves: waves))
         return img
     }
 }
